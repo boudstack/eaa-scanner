@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { CHECKPOINTS } = require('./checkpoints');
 const { summarise, topFailingCategories } = require('./score');
+const { TOOL_NAME, TOOL_AUTHOR, TOOL_URL } = require('./meta');
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -167,6 +168,16 @@ function buildHtml(result, config, summary, topCats) {
   }</p>
     </div>`;
 
+  // ---- tool credit ----
+  // A one-line "generated with" mark, the way a static-site generator or a
+  // charting library signs its output. Set "toolCredit": false in config.json
+  // to remove it — the licence permits that, so making it awkward would only
+  // push people to strip it by hand.
+  const credit =
+    config.toolCredit === false
+      ? ''
+      : `<footer class="credit">Generated with ${esc(TOOL_NAME)} by ${esc(TOOL_AUTHOR)} &middot; <a href="${esc(TOOL_URL)}">${esc(TOOL_URL.replace(/^https:\/\//, ''))}</a></footer>`;
+
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -236,6 +247,8 @@ function buildHtml(result, config, summary, topCats) {
   .closing .contact { margin-top: 8px; font-size: 11px; }
 
   footer.disclaimer { margin-top: 16px; padding-top: 8px; border-top: 1px solid #e5e7eb; font-size: 8px; color: #9ca3af; line-height: 1.4; }
+  footer.credit { margin-top: 5px; font-size: 7.5px; color: #c2c7d0; }
+  footer.credit a { color: inherit; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -271,6 +284,7 @@ function buildHtml(result, config, summary, topCats) {
   ${closing}
 
   <footer class="disclaimer">${esc(config.footerDisclaimer || '')}</footer>
+  ${credit}
 </body>
 </html>`;
 }

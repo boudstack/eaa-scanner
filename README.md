@@ -205,11 +205,31 @@ for outreach.
 | `accentColor` | hex colour used throughout the report |
 | `sprintOffer` | the one-line offer in the closing box |
 | `footerDisclaimer` | small print on every page |
+| `toolCredit` | `false` removes the "Generated with EAA Scanner" line from reports |
 
 `config.json` and `stores.csv` are both gitignored so your branding, your email
 and your prospect list never end up in a commit. The tool falls back to the
 `.example` files so a fresh clone runs without any setup.
 
+## Who built this
+
+I'm **Oussama Boudmarh**. I spend most of my time on partnerships and paid media
+— six years opening markets across Germany, France and Southeast Asia — and I
+build the tools that job keeps needing.
+
+This one came out of a specific frustration: the European Accessibility Act made
+accessibility a commercial conversation, and I could not find a way to open that
+conversation with a prospect that was both fast and honest. So I wrote one.
+
+[boudmarh.com](https://boudmarh.com) · [LinkedIn](https://linkedin.com/in/boudmarh)
+
+If you use this on real stores I'd genuinely like to hear what broke.
+
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Use it commercially, fork it, rebrand the reports.
+
+The generated PDFs carry a small "Generated with EAA Scanner" line. Setting
+`"toolCredit": false` removes it, and the licence lets you do that without
+asking. It's there because attribution that has to be enforced isn't worth
+having.

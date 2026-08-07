@@ -6,6 +6,7 @@ const path = require('path');
 const { scanStore, launchBrowser } = require('./scanner');
 const { generateReport } = require('./report');
 const { runBatch } = require('./batch');
+const { TOOL_NAME, TOOL_AUTHOR, TOOL_URL } = require('./meta');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -91,7 +92,8 @@ async function main() {
   } else if (cmd === 'batch') {
     await cmdBatch(rest);
   } else {
-    console.log(`EAA Scanner — accessibility snapshots for e-commerce storefronts
+    console.log(`${TOOL_NAME} — accessibility snapshots for e-commerce storefronts
+by ${TOOL_AUTHOR} · ${TOOL_URL}
 
 Usage:
   node src/index.js scan  <https://store.com> "Brand Name" [--no-lighthouse]
