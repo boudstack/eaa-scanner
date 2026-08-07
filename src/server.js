@@ -24,7 +24,9 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'out');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const HOST = '127.0.0.1';
-const PORT = 4321;
+// Overridable because 4321 is a popular dev-server port — if something else on
+// this machine already owns it, start with:  PORT=4330 node src/server.js
+const PORT = Number(process.env.PORT) || 4321;
 
 // config.json is gitignored; a fresh clone only has config.example.json.
 function loadConfig() {
@@ -360,9 +362,11 @@ const server = http.createServer(async (req, res) => {
 
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
-    console.error(`\n  The tool looks like it is already running (port ${PORT} is in use).`);
-    console.error(`  Open your browser to  http://${HOST}:${PORT}  — it may already be there.`);
-    console.error(`  If not, close any other tool window and try again.\n`);
+    console.error(`\n  Port ${PORT} is already in use.`);
+    console.error(`  Either this tool is already open at  http://${HOST}:${PORT}`);
+    console.error(`  — or another program has taken the port. To use a different one:\n`);
+    console.error(`      PORT=4330 node src/server.js        (macOS / Linux)`);
+    console.error(`      set PORT=4330 && node src/server.js (Windows)\n`);
   } else {
     console.error('\n  Could not start:', err.message, '\n');
   }
@@ -374,7 +378,9 @@ server.listen(PORT, HOST, () => {
   console.log(`\n  EAA Scanner is running.`);
   console.log(`  Open in your browser:  ${url}`);
   console.log(`  (Only reachable from THIS computer. Close this window to stop.)\n`);
-  // Auto-open the default browser.
+  // Auto-open the default browser. --no-open skips it, for headless machines
+  // and for anyone who does not want a tab appearing unasked.
+  if (process.argv.includes('--no-open')) return;
   const cmd =
     process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
   exec(cmd, () => {});

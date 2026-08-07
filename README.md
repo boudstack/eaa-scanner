@@ -81,6 +81,13 @@ Opens at `http://127.0.0.1:4321`: a field to scan one store, a button to run the
 whole list, and a table of every report you have generated. On Windows,
 double-clicking **`Start EAA Tool.bat`** does the same thing.
 
+4321 is a well-used dev-server port, so it is overridable, and `--no-open`
+suppresses the browser tab:
+
+```bash
+PORT=4330 node src/server.js --no-open
+```
+
 **Security model:** the server binds to `127.0.0.1` only — reachable from that
 machine and nothing else, which is why it has no login. Don't change the bind
 address to `0.0.0.0` without adding authentication first. The one comment in
