@@ -179,7 +179,8 @@ interrupted batch of 200 stores continues where it stopped. Stores that block
 headless browsers (Cloudflare and friends) are recorded as `ERROR (blocked)` and
 skipped rather than retried.
 
-Verified end to end against Allbirds, Ruggable and Brooklinen.
+Verified end to end against live production storefronts on both Shopify and
+WooCommerce, including sites heavy enough to defeat naive scanners.
 
 ## What it deliberately does not do
 
