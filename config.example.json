@@ -1,0 +1,9 @@
+{
+  "brandName": "EU Access Audit",
+  "tagline": "Accessibility snapshots for e-commerce",
+  "website": "www.example.com",
+  "email": "hello@example.com",
+  "accentColor": "#2563eb",
+  "sprintOffer": "Fixed-scope 2-week accessibility sprint — template-level fixes across your storefront theme.",
+  "footerDisclaimer": "This is an automated pre-assessment produced from a sample of pages. It is not legal advice and not a full WCAG 2.1 AA / EN 301 549 conformance audit. Findings marked \"needs manual verification\" are heuristic and require human review."
+}

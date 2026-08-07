@@ -1,0 +1,220 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EAA Scanner</title>
+<style>
+  :root { --accent: #2563eb; --bg: #f4f6fa; --card: #ffffff; --ink: #1f2430; --muted: #6b7280; --line: #e5e7eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--card); border-bottom: 3px solid var(--accent); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 20px; font-weight: 800; color: var(--accent); }
+  .brand small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .safe { font-size: 11px; color: var(--muted); text-align: right; }
+  main { max-width: 920px; margin: 0 auto; padding: 22px 20px 60px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .card h2 { margin: 0 0 4px; font-size: 15px; }
+  .card p.hint { margin: 0 0 14px; font-size: 12px; color: var(--muted); }
+  label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+  input[type=text] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+  input[type=text]:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .checkrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
+  .checkrow input { width: 16px; height: 16px; }
+  button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; padding: 11px 16px; margin-top: 14px; width: 100%; }
+  button.primary { background: var(--accent); color: #fff; }
+  button.secondary { background: #eef2ff; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  #progress { margin-top: 16px; display: none; }
+  #progress.show { display: block; }
+  .console { background: #0f1622; color: #cbd5e1; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; border-radius: 10px; padding: 14px; max-height: 260px; overflow-y: auto; white-space: pre-wrap; line-height: 1.5; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #c7d2fe; border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  .result { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: none; }
+  .result.show { display: block; }
+  .scorepills { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pill { background: #f7f8fa; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; text-align: center; min-width: 90px; }
+  .pill b { display: block; font-size: 20px; }
+  .pill span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+  .err { color: #b91c1c; font-size: 13px; }
+
+  section.reports { margin-top: 26px; }
+  section.reports h2 { font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .3px; color: var(--muted); background: #fafbfc; }
+  tr:last-child td { border-bottom: none; }
+  .score-badge { font-weight: 800; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+  .s-good { background: #dcfce7; color: #15803d; }
+  .s-mid { background: #fef3c7; color: #92400e; }
+  .s-low { background: #fee2e2; color: #b91c1c; }
+  a.btnlink { display: inline-block; background: #eef2ff; color: var(--accent); text-decoration: none; font-weight: 700; font-size: 12px; padding: 5px 10px; border-radius: 6px; }
+  .muted { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" id="brandName">EAA Scanner<small id="tagline">Accessibility snapshots</small></div>
+  <div class="safe">🔒 Running only on this computer<br>Not shared with anyone</div>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- Single scan -->
+    <div class="card">
+      <h2>Scan one store</h2>
+      <p class="hint">Enter a website address and get a branded PDF snapshot.</p>
+      <label for="url">Website address</label>
+      <input type="text" id="url" placeholder="e.g. www.allbirds.com" autocomplete="off" />
+      <label for="brand">Store name <span class="muted">(optional)</span></label>
+      <input type="text" id="brand" placeholder="e.g. Allbirds" autocomplete="off" />
+      <div class="checkrow"><input type="checkbox" id="lighthouse" checked /><label for="lighthouse" style="margin:0;font-weight:500;">Include Google Lighthouse score (slower, ~1 min)</label></div>
+      <button class="primary" id="scanBtn">Scan store</button>
+    </div>
+
+    <!-- Batch -->
+    <div class="card">
+      <h2>Scan your whole list</h2>
+      <p class="hint">Scans every store in <code>stores.csv</code> and builds <code>summary.csv</code>. Already-scanned stores are skipped, so you can stop and resume.</p>
+      <div class="checkrow"><input type="checkbox" id="fast" /><label for="fast" style="margin:0;font-weight:500;">Fast mode (skip Lighthouse)</label></div>
+      <button class="secondary" id="batchBtn">Run batch from stores.csv</button>
+      <p class="hint" style="margin-top:12px;">Tip: open <code>stores.csv</code> in the tool folder and add lines like<br><code>https://store.com,Brand Name</code></p>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div id="progress" class="card">
+    <h2><span class="spin" id="spin"></span><span id="progressTitle">Working…</span></h2>
+    <div class="console" id="consoleBox"></div>
+    <div class="result" id="resultBox"></div>
+  </div>
+
+  <!-- Reports -->
+  <section class="reports">
+    <h2>Your reports</h2>
+    <div id="reportsWrap"><p class="muted">No reports yet — run a scan above.</p></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let polling = null;
+
+async function loadConfig() {
+  try {
+    const c = await (await fetch('/api/config')).json();
+    if (c.brandName) $('brandName').childNodes[0].nodeValue = c.brandName;
+    if (c.tagline) $('tagline').textContent = c.tagline;
+    if (c.accentColor) document.documentElement.style.setProperty('--accent', c.accentColor);
+  } catch {}
+}
+
+function scoreClass(s) { return s >= 80 ? 's-good' : s >= 50 ? 's-mid' : 's-low'; }
+
+async function loadReports() {
+  try {
+    const { reports } = await (await fetch('/api/reports')).json();
+    const wrap = $('reportsWrap');
+    if (!reports.length) { wrap.innerHTML = '<p class="muted">No reports yet — run a scan above.</p>'; return; }
+    let html = '<table><thead><tr><th>Store</th><th>Score</th><th>Lighthouse</th><th>Statement</th><th>Pages</th><th>Date</th><th></th></tr></thead><tbody>';
+    for (const r of reports) {
+      const date = r.scannedAt ? new Date(r.scannedAt).toLocaleString() : '';
+      const sc = (r.score ?? '—');
+      html += `<tr>
+        <td><b>${escapeHtml(r.brand)}</b><br><span class="muted">${escapeHtml(r.domain)}</span></td>
+        <td><span class="score-badge ${scoreClass(r.score)}">${sc}/100</span></td>
+        <td>${r.lighthouse == null ? '—' : r.lighthouse + '/100'}</td>
+        <td>${r.statement ? 'yes' : 'NO'}</td>
+        <td>${r.pages}</td>
+        <td class="muted">${date}</td>
+        <td>${r.pdf ? `<a class="btnlink" href="${r.pdf}" target="_blank">Open PDF</a>` : ''}</td>
+      </tr>`;
+    }
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch {}
+}
+
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function setBusy(busy) {
+  $('scanBtn').disabled = busy;
+  $('batchBtn').disabled = busy;
+  $('spin').style.display = busy ? 'inline-block' : 'none';
+}
+
+function showProgress(title) {
+  $('progress').classList.add('show');
+  $('progress').scrollIntoView({ behavior: 'smooth' });
+  $('progressTitle').textContent = title;
+  $('consoleBox').textContent = '';
+  $('resultBox').classList.remove('show');
+  $('resultBox').innerHTML = '';
+}
+
+async function startAndPoll(endpoint, payload, title) {
+  setBusy(true);
+  showProgress(title);
+  let jobId;
+  try {
+    const resp = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await resp.json();
+    if (!resp.ok) { finishError(data.error || 'Something went wrong.'); return; }
+    jobId = data.jobId;
+  } catch (e) { finishError('Could not reach the app. Is the window still open?'); return; }
+
+  polling = setInterval(async () => {
+    try {
+      const job = await (await fetch('/api/jobs/' + jobId)).json();
+      $('consoleBox').textContent = job.log.join('\n');
+      $('consoleBox').scrollTop = $('consoleBox').scrollHeight;
+      if (job.status !== 'running') {
+        clearInterval(polling); polling = null;
+        setBusy(false);
+        $('progressTitle').textContent = job.status === 'done' ? 'Finished ✓' : 'Finished with an error';
+        renderResult(job);
+        loadReports();
+      }
+    } catch {}
+  }, 1200);
+}
+
+function finishError(msg) { setBusy(false); $('progressTitle').textContent = 'Error'; $('resultBox').classList.add('show'); $('resultBox').innerHTML = `<div class="err">${escapeHtml(msg)}</div>`; }
+
+function renderResult(job) {
+  const box = $('resultBox');
+  box.classList.add('show');
+  const r = job.result || {};
+  if (r.error) { box.innerHTML = `<div class="err">${escapeHtml(r.error)}</div>`; return; }
+  if (job.type === 'batch') {
+    box.innerHTML = `<p><b>Batch done.</b> Processed ${r.processed} new store(s). <a class="btnlink" href="/out/summary.csv?download=1">Download summary.csv</a></p><p class="muted">Open the list in Excel and sort by the score column — lowest first.</p>`;
+    return;
+  }
+  box.innerHTML = `
+    <div class="scorepills">
+      <div class="pill"><b class="${scoreClass(r.score)}" style="background:none;padding:0">${r.score}</b><span>Score /100</span></div>
+      <div class="pill"><b>${r.issues}</b><span>Issues</span></div>
+      <div class="pill"><b>${r.failing}/16</b><span>Checkpoints</span></div>
+      <div class="pill"><b>${r.lighthouse == null ? '—' : r.lighthouse}</b><span>Lighthouse</span></div>
+      <div class="pill"><b>${r.statement ? 'yes' : 'NO'}</b><span>Statement</span></div>
+    </div>
+    <a class="btnlink" style="font-size:14px;padding:8px 14px" href="${r.pdf}" target="_blank">📄 Open the PDF report</a>`;
+}
+
+$('scanBtn').addEventListener('click', () => {
+  const url = $('url').value.trim();
+  if (!url) { $('url').focus(); return; }
+  startAndPoll('/api/scan', { url, brand: $('brand').value.trim(), lighthouse: $('lighthouse').checked }, 'Scanning ' + url + ' …');
+});
+$('url').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('scanBtn').click(); });
+$('batchBtn').addEventListener('click', () => startAndPoll('/api/batch', { fast: $('fast').checked }, 'Running batch from stores.csv …'));
+
+loadConfig();
+loadReports();
+</script>
+</body>
+</html>

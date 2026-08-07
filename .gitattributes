@@ -1,0 +1,6 @@
+# Normalise line endings so the repo is LF on every platform, while Windows
+# checkouts still get CRLF locally.
+* text=auto eol=lf
+
+# Windows launcher must stay CRLF or cmd.exe mis-parses it.
+*.bat text eol=crlf

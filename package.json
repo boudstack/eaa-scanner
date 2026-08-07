@@ -1,0 +1,40 @@
+{
+  "name": "eaa-scanner",
+  "version": "1.0.0",
+  "description": "Scan e-commerce storefronts for accessibility (WCAG 2.1 AA / EN 301 549) issues and generate branded PDF snapshot reports.",
+  "private": true,
+  "license": "MIT",
+  "author": "Oussama Boudmarh",
+  "homepage": "https://github.com/boudstack/eaa-scanner#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/boudstack/eaa-scanner.git"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "wcag",
+    "en-301-549",
+    "european-accessibility-act",
+    "axe-core",
+    "lighthouse",
+    "puppeteer",
+    "e-commerce"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "eaa-scanner": "src/index.js"
+  },
+  "scripts": {
+    "scan": "node src/index.js scan",
+    "batch": "node src/index.js batch",
+    "ui": "node src/server.js"
+  },
+  "dependencies": {
+    "axe-core": "^4.10.0",
+    "lighthouse": "^12.2.1",
+    "puppeteer": "^23.6.0"
+  }
+}

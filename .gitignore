@@ -1,0 +1,12 @@
+node_modules/
+*.log
+
+# Generated reports. These contain accessibility findings about real websites,
+# including screenshots of their pages — never commit them.
+out/
+
+# Your own copy of the config and the prospect list. Both are personal:
+# config.json carries your agency name and email, stores.csv your target list.
+# The tracked *.example.* files are the templates to copy from.
+config.json
+stores.csv
